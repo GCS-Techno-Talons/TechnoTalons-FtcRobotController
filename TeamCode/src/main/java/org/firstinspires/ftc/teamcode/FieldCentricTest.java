@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@TeleOp(name = "I love Weston Ray", group = "WestonBot")
+@TeleOp(name = "Field Centric Test Java", group = "WestonBot")
 public class FieldCentricTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
