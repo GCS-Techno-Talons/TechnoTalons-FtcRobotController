@@ -9,7 +9,7 @@ public class RisingEdge implements TriggerBehavior {
     }
 
     public void update(boolean state) {
-        if (state && prevState) onTrigger.run();
+        if (state && !prevState) onTrigger.run();
         prevState = state;
     }
 }
