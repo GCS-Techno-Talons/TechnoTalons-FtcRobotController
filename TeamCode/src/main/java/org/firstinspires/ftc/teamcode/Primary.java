@@ -63,8 +63,10 @@ public class Primary extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public int flywheel_target_velocity = 1450;
-    public int flywheel_min_velocity = 1300;
+    private int flywheel_target_velocity = 1450;
+    private int flywheel_min_velocity = 1300;
+
+    private int flywheel_increment_amount;
 
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
@@ -168,13 +170,13 @@ public class Primary extends OpMode {
      */
 
     private void increment_target_velocity() {
-        flywheel_target_velocity += 100;
-        flywheel_min_velocity = flywheel_target_velocity - 100;
+        flywheel_target_velocity += flywheel_increment_amount;
+        flywheel_min_velocity = flywheel_target_velocity - 150;
     }
 
     private void decrement_target_velocity() {
-        flywheel_target_velocity -= 100;
-        flywheel_min_velocity = flywheel_target_velocity - 100;
+        flywheel_target_velocity -= flywheel_increment_amount;
+        flywheel_min_velocity = flywheel_target_velocity - 150;
     }
 
     private void addControllerTriggers () {
@@ -188,9 +190,12 @@ public class Primary extends OpMode {
                 .onRisingEdge(this::increment_target_velocity);
         controller.addTrigger(() -> gamepad1.dpad_down)
                 .onRisingEdge(this::decrement_target_velocity);
-//        controller.addTrigger(()->gamepad1.right_bumper)
-//                .onToggle(() -> flywheel.setVelocity(FLYWHEEL_TARGET_VELOCITY),
-//                        () -> flywheel.setVelocity(0));
+
+        controller.addTrigger(() -> gamepad1.dpad_left)
+                .onRisingEdge(() -> flywheel_increment_amount -= 1);
+        controller.addTrigger(() -> gamepad1.dpad_right)
+                .onRisingEdge(() -> flywheel_increment_amount += 1);
+
     }
 
     @Override
@@ -220,6 +225,8 @@ public class Primary extends OpMode {
          */
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
         telemetry.addData("Flywheel Target Velocity", flywheel_target_velocity);
+        telemetry.addData("Flywheel Min Velocity: ", flywheel_min_velocity);
+        telemetry.addData("Flywheel Increment Amount: ", flywheel_increment_amount);
         telemetry.addData("Flywheel Velocity: ", flywheel.getVelocity());
         telemetry.addLine();
     }
