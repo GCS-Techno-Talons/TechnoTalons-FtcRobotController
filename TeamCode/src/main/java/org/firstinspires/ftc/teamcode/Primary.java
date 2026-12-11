@@ -43,7 +43,7 @@ public class Primary extends OpMode {
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
     private DcMotorEx flywheel = null;
-    private final double FLYWHEEL_MULTIPLIER = 0.25;
+//    private final double FLYWHEEL_MULTIPLIER = 0.25;
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
@@ -63,8 +63,8 @@ public class Primary extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public final int FLYWHEEL_TARGET_VELOCITY = 1250;
-    public final int FLYWHEEL_MIN_VELOCITY = 1200;
+    public int flywheel_target_velocity = 1450;
+    public int flywheel_min_velocity = 1300;
 
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
@@ -167,6 +167,16 @@ public class Primary extends OpMode {
      * Code to run REPEATEDLY after the driver hits START but before they hit STOP
      */
 
+    private void increment_target_velocity() {
+        flywheel_target_velocity += 100;
+        flywheel_min_velocity = flywheel_target_velocity - 100;
+    }
+
+    private void decrement_target_velocity() {
+        flywheel_target_velocity -= 100;
+        flywheel_min_velocity = flywheel_target_velocity - 100;
+    }
+
     private void addControllerTriggers () {
         // intake on toggle
         controller.addTrigger(() ->  gamepad1.left_trigger, 0.5)
@@ -174,9 +184,13 @@ public class Primary extends OpMode {
         controller.addTrigger(() ->  gamepad1.right_trigger, 0.5)
                 .onToggle(() -> intakePower = INTAKE_MULTIPLIER, () -> intakePower = 0);
 
-        controller.addTrigger(()->gamepad1.right_bumper)
-                .onToggle(() -> flywheel.setPower(FLYWHEEL_MULTIPLIER),
-                        () -> flywheel.setPower(0));
+        controller.addTrigger(() -> gamepad1.dpad_up)
+                .onRisingEdge(this::increment_target_velocity);
+        controller.addTrigger(() -> gamepad1.dpad_down)
+                .onRisingEdge(this::decrement_target_velocity);
+//        controller.addTrigger(()->gamepad1.right_bumper)
+//                .onToggle(() -> flywheel.setVelocity(FLYWHEEL_TARGET_VELOCITY),
+//                        () -> flywheel.setVelocity(0));
     }
 
     @Override
@@ -184,15 +198,29 @@ public class Primary extends OpMode {
         arcadeDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x);
         controller.update();
 
-        windmillServo.setPower(gamepad1.dpad_down? 1:0);
         intake.setPower(intakePower);
         leftIntakeServo.setPower(intakePower);
         rightIntakeServo.setPower(intakePower);
+
+        if (gamepad1.right_bumper) {
+            flywheel.setVelocity(flywheel_target_velocity);
+
+            if (flywheel.getVelocity() > flywheel_min_velocity) {
+                windmillServo.setPower(1);
+            } else {
+                windmillServo.setPower(0);
+            }
+        } else {
+            flywheel.setVelocity(0);
+            windmillServo.setPower(0);
+        }
 
         /*
          * Show motor powers on the Driver Station via telemetry.
          */
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
+        telemetry.addData("Flywheel Target Velocity", flywheel_target_velocity);
+        telemetry.addData("Flywheel Velocity: ", flywheel.getVelocity());
         telemetry.addLine();
     }
 
